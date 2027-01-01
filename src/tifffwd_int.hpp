@@ -62,6 +62,13 @@ using DecoderFct = void (TiffDecoder::*)(const TiffEntryBase*);
          to decode a TIFF component.
  */
 using EncoderFct = void (TiffEncoder::*)(TiffEntryBase*, const Exifdatum*);
+
+// MSVC chooses the representation of a pointer to member when its size is first
+// needed, and uses a smaller one if the class is already defined by then. Needing
+// the size here, while the classes are incomplete, makes all translation units
+// agree regardless of include order. Do not remove, see bug #487.
+static_assert(sizeof(DecoderFct) > 0 && sizeof(EncoderFct) > 0);
+
 /*!
   @brief Type for a function pointer for a function to decode a TIFF component.
  */
