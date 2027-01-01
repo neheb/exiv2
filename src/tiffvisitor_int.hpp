@@ -8,11 +8,12 @@
 #include "exif.hpp"
 #include "types.hpp"
 
-#include "tiffcomposite_int.hpp"
+#include "tifffwd_int.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -352,7 +353,7 @@ class TiffEncoder : public TiffVisitor {
   TiffEncoder(const TiffEncoder&) = delete;
   TiffEncoder& operator=(const TiffEncoder&) = delete;
   //! Virtual destructor
-  ~TiffEncoder() override = default;
+  ~TiffEncoder() override;
   //@}
 
   //! @name Manipulators
@@ -444,7 +445,7 @@ class TiffEncoder : public TiffVisitor {
     tree is then traversed and metadata from the image is used to encode
     each existing component.
   */
-  void add(TiffComponent* pRootDir, TiffComponent::UniquePtr pSourceDir, uint32_t root);
+  void add(TiffComponent* pRootDir, std::unique_ptr<TiffComponent> pSourceDir, uint32_t root);
   //! Set the dirty flag and end of traversing signal.
   void setDirty(bool flag = true);
   //@}
@@ -492,7 +493,7 @@ class TiffEncoder : public TiffVisitor {
            entries are encoded. It takes care of type and count changes
            and size shrinkage for non-intrusive writing.
    */
-  static uint32_t updateDirEntry(byte* buf, ByteOrder byteOrder, const TiffComponent::SharedPtr& tiffComponent);
+  static uint32_t updateDirEntry(byte* buf, ByteOrder byteOrder, const std::shared_ptr<TiffComponent>& tiffComponent);
   /*!
     @brief Check if the tag is an image tag of an existing image. Such
            tags are copied from the original image and can't be modified.
@@ -506,21 +507,21 @@ class TiffEncoder : public TiffVisitor {
   //@}
 
   // DATA
-  ExifData exifData_;                        //!< Copy of the Exif data to encode
-  const IptcData& iptcData_;                 //!< IPTC data to encode, just a reference
-  const XmpData& xmpData_;                   //!< XMP data to encode, just a reference
-  bool del_{true};                           //!< Indicates if Exif data entries should be deleted after encoding
-  const TiffHeaderBase* pHeader_;            //!< TIFF image header
-  TiffComponent* pRoot_;                     //!< Root element of the composite
-  bool isNewImage_;                          //!< True if the TIFF image is created from scratch
-  PrimaryGroups pPrimaryGroups_;             //!< List of primary image groups
-  TiffComponent::UniquePtr pSourceTree_;     //!< Parsed source tree for reference
-  ByteOrder byteOrder_;                      //!< Byteorder for encoding
-  ByteOrder origByteOrder_;                  //!< Byteorder as set in the c'tor
-  FindEncoderFct findEncoderFct_;            //!< Ptr to the function to find special encoding functions
-  std::string make_;                         //!< Camera make, determined from the tags to encode
-  bool dirty_{false};                        //!< Signals if any tag is deleted or allocated
-  WriteMethod writeMethod_{wmNonIntrusive};  //!< Write method used.
+  ExifData exifData_;                           //!< Copy of the Exif data to encode
+  const IptcData& iptcData_;                    //!< IPTC data to encode, just a reference
+  const XmpData& xmpData_;                      //!< XMP data to encode, just a reference
+  bool del_{true};                              //!< Indicates if Exif data entries should be deleted after encoding
+  const TiffHeaderBase* pHeader_;               //!< TIFF image header
+  TiffComponent* pRoot_;                        //!< Root element of the composite
+  bool isNewImage_;                             //!< True if the TIFF image is created from scratch
+  PrimaryGroups pPrimaryGroups_;                //!< List of primary image groups
+  std::unique_ptr<TiffComponent> pSourceTree_;  //!< Parsed source tree for reference
+  ByteOrder byteOrder_;                         //!< Byteorder for encoding
+  ByteOrder origByteOrder_;                     //!< Byteorder as set in the c'tor
+  FindEncoderFct findEncoderFct_;               //!< Ptr to the function to find special encoding functions
+  std::string make_;                            //!< Camera make, determined from the tags to encode
+  bool dirty_{false};                           //!< Signals if any tag is deleted or allocated
+  WriteMethod writeMethod_{wmNonIntrusive};     //!< Write method used.
 
 };  // class TiffEncoder
 
