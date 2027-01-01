@@ -483,6 +483,8 @@ TiffEncoder::TiffEncoder(ExifData exifData, const IptcData& iptcData, const XmpD
   }
 }
 
+TiffEncoder::~TiffEncoder() = default;
+
 void TiffEncoder::encodeIptc() {
   // Update IPTCNAA Exif tag, if it exists. Delete the tag if there
   // is no IPTC data anymore.
